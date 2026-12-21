@@ -1,0 +1,1 @@
+# FOREST-MIND n'utilise que la bibliothèque standard de Python : aucune dépendance à installer.

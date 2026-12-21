@@ -1,0 +1,9 @@
+# Déploiement automatique sur Render (offre gratuite) : New > Blueprint, puis choisir ce dépôt.
+services:
+  - type: web
+    name: forest-mind
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/ping

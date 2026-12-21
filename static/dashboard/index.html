@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOREST-MIND · Tableau de bord</title>
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+:root{--g:#1F5C3D;--gd:#123B27;--g2:#5E9C76;--gl:#E6F0E9;--gold:#D9A520;--wood:#B5651D;--brown:#7A4A1E;--red:#B3261E;--ink:#1d2621;--mut:#5f6b64}
+*{box-sizing:border-box}body{margin:0;background:#F4F7F5;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--gd),var(--g) 70%);color:#fff;padding:14px 26px;display:flex;align-items:center;gap:16px;border-bottom:5px solid var(--gold)}
+header img{width:54px;height:54px;border-radius:50%;background:#fff}
+header h1{margin:0;font-size:24px}header h1 span{color:var(--gold)}header p{margin:2px 0 0;color:#cfe3d6;font-size:13px}
+header .sp{flex:1}
+.btn{font:inherit;font-weight:700;border:0;border-radius:9px;padding:9px 13px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--gd)}.btn.line{background:#fff;color:var(--g);border:1.5px solid #cdd9d1}
+.wrap{padding:20px 26px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px;max-width:1500px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(18,59,39,.08)}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--gd)}
+.kpi{grid-column:span 2;text-align:center;border-top:5px solid var(--g)}
+.kpi b{display:block;font-size:34px;color:var(--gd);line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
+.kpi.gold{border-color:var(--gold)}.kpi.wood{border-color:var(--wood)}.kpi.red{border-color:var(--red)}.kpi.g2{border-color:var(--g2)}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c6{grid-column:span 6}.c12{grid-column:span 12}
+svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:#fff;background:var(--gd);padding:7px 8px;font-weight:700}
+td{padding:6px 8px;border-bottom:1px solid #e7eee9;vertical-align:top}
+tr:nth-child(even) td{background:#F6FAF7}
+.st{display:inline-block;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:11px}
+.rg{display:inline-block;background:#FBE3E1;color:var(--red);font-weight:800;font-size:12px;border-radius:6px;padding:1px 6px;margin-right:4px}
+.ok{color:var(--g);font-weight:700}
+.tg{display:inline-block;background:#F6E9DC;color:#7A4A1E;font-size:11.5px;font-weight:700;border-radius:8px;padding:1px 6px;margin:1px 0}
+.cl{display:inline-block;min-width:22px;text-align:center;font-weight:800;border-radius:6px;padding:1px 6px}.clA{background:#E6F0E9;color:#1F5C3D}.clB{background:#FFF1D6;color:#7a5200}.clC{background:#FBE3E1;color:#B3261E}
+.mut{color:var(--mut);font-size:12.5px}
+.scroll{max-height:380px;overflow:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.qrbox{display:flex;gap:14px;align-items:center}.qrbox svg{width:130px;height:130px;flex:none}
+.url{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700;color:var(--gd)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cfe3d6}.live i{width:8px;height:8px;border-radius:50%;background:#7be08f;display:inline-block}
+@media(max-width:1000px){.kpi{grid-column:span 6}.c4,.c5,.c7,.c8,.c6{grid-column:span 12}}
+#recs tr{cursor:pointer}#recs tr:hover td{background:#F1F6F2}
+.modal{position:fixed;inset:0;background:rgba(18,40,28,.55);display:flex;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:30px 12px}
+.modal.hidden{display:none}
+.mbox{background:#fff;border-radius:14px;max-width:860px;width:100%;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.mhead h3{margin:0;font-size:22px;color:#1F5C3D}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.mgrid dl{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;margin:0;font-size:14.5px}.mgrid dt{color:#5b6b62}.mgrid dd{margin:0;font-weight:600}
+.msec{background:#F6F8F6;border-radius:10px;padding:12px 14px;margin-top:12px}.msec h4{margin:0 0 8px;color:#1F5C3D;font-size:15px}
+.mphoto{width:100%;max-height:320px;object-fit:contain;border-radius:10px;background:#eee}
+.cons{border-left:4px solid #1F5C3D;background:#EEF4EF;border-radius:6px;padding:6px 10px;margin-top:6px;font-size:13.5px}
+@media(max-width:720px){.mgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img src="/icons/logo_iut.png" alt="">
+  <div><h1>FOREST-MIND <span>CAMEROUN</span></h1><p>Tableau de bord du gestionnaire · données reçues des téléphones · <span class="live"><i></i><span id="upd">—</span></span></p></div>
+  <div class="sp"></div>
+  <button class="btn" id="seed">Charger le jeu synthétique (240 fiches)</button>
+  <a class="btn gold" href="/api/export.csv">Exporter CSV</a>
+  <button class="btn" id="reset">Réinitialiser</button>
+</header>
+<div class="wrap">
+  <div class="card kpi"><b id="k-f">0</b><span>fiches en base</span></div>
+  <div class="card kpi g2"><b id="k-v">0</b><span>m³ validés</span></div>
+  <div class="card kpi red"><b id="k-a">0</b><span>alertes à traiter</span></div>
+  <div class="card kpi gold"><b id="k-r">0</b><span>doublons rejetés</span></div>
+  <div class="card kpi wood"><b id="k-g">0 %</b><span>fiches géolocalisées</span></div>
+  <div class="card kpi"><b id="k-ag">0</b><span>agents actifs</span></div>
+
+  <div class="card c7"><h2>Carte des parcelles et des fiches</h2><svg id="map" viewBox="0 0 700 430"></svg><div class="legend" id="leg"></div></div>
+  <div class="card c5">
+    <h2>Fiches validées par étape du cycle de vie</h2><svg id="bars" viewBox="0 0 460 200"></svg>
+    <h2 style="margin-top:14px">Volume validé par parcelle (m³)</h2><svg id="vol" viewBox="0 0 460 150"></svg>
+  </div>
+
+  <div class="card c7"><h2>Alertes à traiter <span class="mut">(chaque alerte est expliquée ; le gestionnaire décide)</span></h2>
+    <div class="scroll"><table><thead><tr><th>Code</th><th>Essence</th><th>Parcelle</th><th>Alerte</th><th>Agent</th><th></th></tr></thead><tbody id="alerts"></tbody></table></div></div>
+  <div class="card c5"><h2>Connecter un téléphone</h2>
+    <div class="qrbox"><div id="qr"></div><div><div class="mut" id="url-h">Sur le même Wi-Fi que cet ordinateur, ouvrir :</div><div class="url" id="url">—</div>
+    <div class="mut" style="margin-top:6px">puis « Ajouter à l’écran d’accueil » pour installer l’application.</div></div></div>
+    <h2 style="margin-top:14px">Journal de synchronisation</h2>
+    <div class="scroll" style="max-height:180px"><table><thead><tr><th>Heure</th><th>Agent</th><th>Reçues</th><th>Nouvelles</th><th>MAJ</th><th>Doublons</th></tr></thead><tbody id="sync"></tbody></table></div></div>
+
+  <div class="card c6"><h2>Défauts observés <span class="mut" id="def-sub"></span></h2><svg id="defs" viewBox="0 0 560 260"></svg></div>
+  <div class="card c6"><h2>Classe indicative des fûts <span class="mut">(A sans défaut · B défauts mineurs · C défaut majeur)</span></h2><svg id="cls" viewBox="0 0 560 120"></svg>
+    <h2 style="margin-top:12px">Fiches par essence</h2><svg id="ess" viewBox="0 0 560 150"></svg></div>
+
+  <div class="card c12"><h2>Dernières fiches reçues <span class="mut">(cliquez sur une ligne pour voir la fiche complète : photo, observation, GPS, défauts)</span></h2>
+    <div class="scroll"><table><thead><tr><th>Code</th><th>Essence</th><th>Nom scientifique</th><th>Parcelle</th><th>⌀ (cm)</th><th>H (m)</th><th>Volume (m³)</th><th>Défauts</th><th>Classe</th><th>Statut</th><th>Agent</th><th>Photo</th><th>Reçue</th></tr></thead><tbody id="recs"></tbody></table></div></div>
+</div>
+<script src="/qrcode.js"></script>
+<script>
+const CYCLE=['inventorié','suivi','opération réalisée','évacué','stocké'];
+const COL={'inventorié':'#1F5C3D','suivi':'#5E9C76','opération réalisée':'#D9A520','évacué':'#B5651D','stocké':'#7A4A1E'};
+const LBL={'inventorié':'Inventorié','suivi':'Suivi','opération réalisée':'Opération réalisée','évacué':'Évacué','stocké':'Stocké'};
+const PCOL=['#1F5C3D','#5E9C76','#D9A520','#B5651D','#7A4A1E'];
+const DLBL={FIS:'Fissure',CAV:'Cavité/pourriture',NOE:'Nœuds',ECO:'Écorce endommagée',INS:'Insectes',CTF:'Contreforts',DEF:'Base déformée'};
+function hbars(el,labels,vals,col,w=560,rowh=32,lw=230,suffix=''){
+  const m=Math.max(1,...vals); let s='';
+  labels.forEach((l,i)=>{const y=6+i*rowh, bw=(w-lw-60)*vals[i]/m;
+    s+=`<text x="${lw-10}" y="${y+rowh/2+1}" text-anchor="end" dominant-baseline="middle" font-size="13.5" fill="#1d2621">${esc(l)}</text>`;
+    s+=`<rect x="${lw}" y="${y+5}" width="${Math.max(bw,2)}" height="${rowh-12}" rx="4" fill="${Array.isArray(col)?col[i%col.length]:col}"><title>${esc(l)} : ${vals[i]}</title></rect>`;
+    s+=`<text x="${lw+Math.max(bw,2)+7}" y="${y+rowh/2+1}" dominant-baseline="middle" font-size="13.5" font-weight="700" fill="#1d2621">${nf(vals[i])}${suffix}</text>`;});
+  $(el).setAttribute('viewBox',`0 0 ${w} ${labels.length*rowh+12}`); $(el).innerHTML=s;
+}
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const loc=t=>{if(!t)return '';const d=new Date(t+'Z');return isNaN(d)?t:d.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'medium'});};
+const nf=(x,d=0)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
+
+function bars(el,labels,vals,cols,w=460,h=200,fmtd=0){
+  const m=Math.max(1,...vals), bw=(w-20)/labels.length; let s='';
+  vals.forEach((v,i)=>{const bh=(h-58)*v/m, x=10+i*bw+bw*.18, y=h-36-bh;
+    s+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${Math.max(bh,1)}" rx="5" fill="${cols[i%cols.length]}"><title>${labels[i]} : ${nf(v,fmtd)}</title></rect>`;
+    s+=`<text x="${x+bw*.32}" y="${y-6}" text-anchor="middle" font-size="14" font-weight="700" fill="#1d2621">${nf(v,fmtd)}</text>`;
+    s+=`<text x="${x+bw*.32}" y="${h-16}" text-anchor="middle" font-size="12.5" fill="#5f6b64">${esc(labels[i])}</text>`;});
+  s+=`<line x1="6" x2="${w-6}" y1="${h-35}" y2="${h-35}" stroke="#cfd9d2"/>`; $(el).innerHTML=s;
+}
+
+function map(st,recs){
+  const P=st.parcelles, keys=Object.keys(P); let la=[],lo=[];
+  keys.forEach(k=>{la.push(P[k].lat-.0045,P[k].lat+.0045);lo.push(P[k].lon-.0045,P[k].lon+.0045)});
+  const inside=r=>r.lat!=null&&keys.some(k=>Math.abs(r.lat-P[k].lat)<.02&&Math.abs(r.lon-P[k].lon)<.02);
+  recs.filter(inside).forEach(r=>{la.push(r.lat);lo.push(r.lon)});
+  const a0=Math.min(...la),a1=Math.max(...la),o0=Math.min(...lo),o1=Math.max(...lo);
+  const sp=Math.max((a1-a0)*700/430,o1-o0)*1.08, ca=(a0+a1)/2, co=(o0+o1)/2;
+  const X=l=>350+(l-co)/sp*680, Y=l=>215-(l-ca)/sp*680; let s='', out=0;
+  keys.forEach(k=>{const w=.007/sp*680; s+=`<rect x="${X(P[k].lon)-w/2}" y="${Y(P[k].lat)-w/2}" width="${w}" height="${w}" rx="8" fill="#EEF4EF" stroke="#1F5C3D" stroke-dasharray="5 4"/><text x="${X(P[k].lon)-w/2+6}" y="${Y(P[k].lat)-w/2+17}" font-size="14" font-weight="800" fill="#123B27">${esc(P[k].label||k)}</text>`});
+  recs.forEach(r=>{ if(r.lat==null) return; const al=r.alerts.length&&!r.validated;
+    if(!inside(r)){out++;return;}
+    s+=`<circle cx="${X(r.lon)}" cy="${Y(r.lat)}" r="5" fill="${COL[r.statut]}" stroke="#fff" stroke-width="1"><title>${esc(r.code)} · ${esc(r.essence)} · ${LBL[r.statut]}</title></circle>`;
+    if(al) s+=`<circle cx="${X(r.lon)}" cy="${Y(r.lat)}" r="10" fill="none" stroke="#B3261E" stroke-width="2.2"/>`; });
+  if(out) s+=`<text x="12" y="22" font-size="13" font-weight="700" fill="#B3261E">▲ ${out} fiche(s) positionnée(s) hors de la carte (alerte R3)</text>`;
+  $('#map').innerHTML=s;
+  $('#leg').innerHTML=CYCLE.map(k=>`<span><i style="background:${COL[k]}"></i>${LBL[k]}</span>`).join('')+'<span><i style="border:2px solid #B3261E"></i>Alerte à traiter</span>';
+}
+
+async function refresh(){
+  try{
+    const [st,recs]=await Promise.all([fetch('/api/stats').then(r=>r.json()),fetch('/api/records').then(r=>r.json())]);
+    $('#k-f').textContent=nf(st.fiches); $('#k-v').textContent=nf(st.volume_valide); $('#k-a').textContent=nf(st.alertes_ouvertes);
+    $('#k-r').textContent=nf(st.sync.rej); $('#k-g').textContent=st.fiches?Math.round(100*st.geolocalisees/st.fiches)+' %':'0 %'; $('#k-ag').textContent=st.agents.length;
+    bars('#bars',CYCLE.map(k=>LBL[k]),CYCLE.map(k=>st.par_statut[k]||0),CYCLE.map(k=>COL[k]));
+    const pk=Object.keys(st.volume_par_parcelle); bars('#vol',pk,pk.map(k=>st.volume_par_parcelle[k]),PCOL,460,150);
+    map(st,recs);
+    const dk=Object.keys(st.libelles_defauts); const CH={CTF:'Contreforts très développés',DEF:'Base du tronc déformée'}; hbars('#defs',dk.map(k=>CH[k]||st.libelles_defauts[k]),dk.map(k=>st.par_defaut[k]||0),'#B5651D');
+    $('#def-sub').textContent=st.fiches?`(${nf(st.avec_defauts)} arbre(s) sur ${nf(st.fiches)} présentent au moins un défaut)`:'';
+    hbars('#cls',['Classe A','Classe B','Classe C'],['A','B','C'].map(k=>st.par_classe[k]||0),['#1F5C3D','#D9A520','#B3261E']);
+    const ek=Object.keys(st.par_essence).slice(0,8); hbars('#ess',ek,ek.map(k=>st.par_essence[k]),'#5E9C76',560,26);
+    const al=recs.filter(r=>r.alerts.length&&!r.validated);
+    $('#alerts').innerHTML=al.map(r=>`<tr><td><b>${esc(r.code)}</b></td><td>${esc(r.essence)}</td><td>${esc(r.parcelle)}</td><td>${r.alerts.map(a=>`<div><span class="rg">${a.regle}</span>${esc(a.message)}</div>`).join('')}</td><td>${esc(r.agent)}</td><td><button class="btn line" onclick="validate('${r.uid}')">Valider</button></td></tr>`).join('')||'<tr><td colspan="6" class="ok">Aucune alerte en attente</td></tr>';
+    $('#sync').innerHTML=st.journal.map(j=>`<tr><td>${loc(j.ts).slice(-8)}</td><td>${esc(j.agent)}</td><td>${j.received}</td><td>${j.inserted}</td><td>${j.updated}</td><td>${j.rejected?'<b style="color:#B5651D">'+j.rejected+'</b>':0}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Aucune synchronisation</td></tr>';
+    $('#recs').innerHTML=recs.slice(0,80).map(r=>`<tr onclick="fiche('${esc(r.code)}')" title="Voir la fiche complète"><td><b>${esc(r.code)}</b>${r.alerts.length&&!r.validated?' <span class="rg">'+r.alerts.map(a=>a.regle).join(' ')+'</span>':''}</td><td>${esc(r.essence)}</td><td><i>${esc(r.nom_scientifique||'')}</i></td><td>${esc(r.parcelle)}</td><td>${nf(r.diametre_cm)}</td><td>${nf(r.hauteur_m,1)}</td><td>${nf(r.volume_m3,2)}</td><td>${(r.defauts||[]).map(d=>`<span class="tg">${esc(DLBL[d]||d)}</span>`).join(' ')||'<span class="mut">—</span>'}${r.gravite?` <span class="mut">(${esc(r.gravite)})</span>`:''}</td><td><span class="cl cl${r.classe||'A'}">${r.classe||'A'}</span></td><td><span class="st" style="background:${COL[r.statut]}">${LBL[r.statut]}</span></td><td>${esc(r.agent)}</td><td>${r.has_photo?'📷':''}</td><td class="mut">${loc(r.received_at)}</td></tr>`).join('')||'<tr><td colspan="13" class="mut">Aucune fiche reçue</td></tr>';
+    $('#upd').textContent='mis à jour '+new Date().toLocaleTimeString('fr-FR');
+  }catch(e){ $('#upd').textContent='serveur injoignable'; }
+}
+// actions du gestionnaire : si le serveur est protégé par une clé, elle est demandée une fois puis gardée pour la session
+async function admin(url,body={}){
+  let cle; try{cle=sessionStorage.getItem('fm_cle')||'';}catch(e){cle='';}
+  for(let essai=0;essai<2;essai++){
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({cle},body))});
+    if(r.status!==403) return r.json();
+    cle=prompt('Clé du gestionnaire :')||''; if(!cle) return null; try{sessionStorage.setItem('fm_cle',cle);}catch(e){}
+  }
+  alert('Clé incorrecte'); return null;
+}
+async function validate(uid){ await admin('/api/validate',{uid}); refresh(); }
+$('#seed').onclick=async()=>{const r=await admin('/api/seed'); if(r) alert(r.importees+' fiche(s) importée(s) depuis le jeu synthétique'); refresh();};
+$('#reset').onclick=async()=>{ if(confirm('Effacer toutes les fiches du serveur ?')){await admin('/api/reset'); refresh();} };
+fetch('/api/info').then(r=>r.json()).then(i=>{const u=i.urls[0]||location.origin+'/'; if(i.heberge) $('#url-h').textContent='Depuis n’importe quel téléphone connecté à Internet, ouvrir :'; $('#url').textContent=u; const q=qrcode(0,'M'); q.addData(u); q.make(); $('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});});
+refresh(); setInterval(refresh,4000);
+</script>
+<div class="modal hidden" id="modal" onclick="if(event.target===this)this.classList.add('hidden')"><div class="mbox" id="mbox"></div></div>
+<script>
+const CONS={FIS:'Risque d’éclatement à l’abattage ; prévoir une coupe adaptée.',CAV:'Sonder le tronc ; le volume utile sera inférieur au volume calculé.',
+NOE:'Défaut d’aspect ; vérifier sur quelle longueur de fût.',ECO:'Porte d’entrée des champignons et insectes ; surveiller.',
+INS:'Signaler pour traitement ; isoler les grumes au parc.',CTF:'Diamètre à mesurer au-dessus des contreforts.',DEF:'Mesurer au-dessus de la déformation ; bille de pied à déclasser.'};
+const CLBL={A:'A · sans défaut',B:'B · défauts mineurs',C:'C · défaut majeur'};
+async function fiche(code){
+  const r=await (await fetch('/api/record/'+encodeURIComponent(code))).json(); if(r.erreur) return alert(r.erreur);
+  const L=r.libelles||{}; const pos=r.lat!=null?`${r.lat.toFixed(6)} N, ${r.lon.toFixed(6)} E`:'—';
+  document.getElementById('mbox').innerHTML=`
+  <div class="mhead"><div><h3>${esc(r.code)}</h3><div class="mut">${esc(r.essence)} (<i>${esc(r.nom_scientifique||'—')}</i>) · parcelle ${esc(r.parcelle)} · agent ${esc(r.agent)}</div></div>
+    <button class="btn line" onclick="document.getElementById('modal').classList.add('hidden')">Fermer ✕</button></div>
+  <div class="mgrid"><div>
+    <dl><dt>Essence</dt><dd>${esc(r.essence)}</dd><dt>Nom scientifique</dt><dd><i>${esc(r.nom_scientifique||'—')}</i></dd>
+    <dt>Parcelle</dt><dd>${esc(r.parcelle)}</dd><dt>Diamètre</dt><dd>${nf(r.diametre_cm)} cm</dd><dt>Hauteur</dt><dd>${nf(r.hauteur_m,1)} m</dd>
+    <dt>Volume estimé</dt><dd>${nf(r.volume_m3,2)} m³</dd><dt>Position GPS</dt><dd>${pos}${r.lat!=null?` <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lon}#map=17/${r.lat}/${r.lon}" target="_blank" rel="noopener">carte ↗</a>`:''}</dd>
+    <dt>Précision</dt><dd>${r.precision_m?'± '+nf(r.precision_m)+' m':'—'}${r.position_source?' · '+esc(r.position_source):''}</dd>
+    <dt>Statut</dt><dd><span class="st" style="background:${COL[r.statut]}">${LBL[r.statut]||esc(r.statut)}</span> · version ${r.version}</dd>
+    <dt>Créée le</dt><dd>${loc(r.created_at)}</dd><dt>Reçue le</dt><dd>${loc(r.received_at)}</dd></dl>
+  </div><div>${r.photo?`<img class="mphoto" src="${r.photo}" alt="Photo de l’arbre">`:'<div class="msec mut">Pas de photo</div>'}
+    <div class="msec"><h4>Observation</h4>${esc(r.note||'—')}</div></div></div>
+  <div class="msec"><h4>Défauts de l’arbre · classe <span class="cl cl${r.classe||'A'}">${CLBL[r.classe||'A']}</span>${r.gravite?' · gravité '+esc(r.gravite):''}</h4>
+    ${(r.defauts||[]).length?(r.defauts.map(d=>`<span class="tg">${esc(DLBL[d]||d)}</span>`).join(' ')+r.defauts.map(d=>`<div class="cons">${esc(CONS[d]||'')}</div>`).join('')):'<span class="mut">Aucun défaut observé</span>'}</div>
+  ${r.alerts.length?`<div class="msec"><h4>Alertes</h4>${r.alerts.map(a=>`<div><span class="rg">${a.regle}</span>${esc(a.message)}</div>`).join('')}${r.validated?'<div class="ok">Validée par le gestionnaire</div>':''}</div>`:''}
+  <div class="msec"><h4>Historique</h4>${(r.history||[]).map(h=>`<div>${loc(h.ts)} · ${LBL[h.statut]||esc(h.statut)} · v${h.version} · ${esc(h.agent||'')}</div>`).join('')||'—'}</div>`;
+  document.getElementById('modal').classList.remove('hidden');
+}
+</script>
+</body>
+</html>

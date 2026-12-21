@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123B27">
+<title>FOREST-MIND</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- ============ écran de connexion ============ -->
+<section id="login" class="screen login">
+  <div class="login-card">
+    <img src="icons/icon-192.png" alt="" class="login-logo">
+    <h1>FOREST-MIND <span>CAMEROUN</span></h1>
+    <p class="tag">De la forêt aux données, des données aux décisions</p>
+    <label>Nom de l’agent<input id="l-agent" placeholder="ex. agent_1 ou Océane" autocomplete="off"></label>
+    <label>Parcelle de travail<select id="l-parcel"></select></label>
+    <button class="btn primary big" id="l-go">Commencer la collecte</button>
+    <p class="hint">Fonctionne sans réseau. Les fiches sont envoyées automatiquement dès que la connexion revient.</p>
+  </div>
+</section>
+
+<!-- ============ application ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>FOREST-MIND</b><small id="who"></small></div></div>
+    <div id="net" class="net off" title="État du réseau"><i></i><span>Hors ligne</span></div>
+  </header>
+
+  <main>
+    <!-- Saisie -->
+    <section id="v-new" class="view">
+      <h2>Nouvel arbre</h2>
+      <div class="card">
+        <div class="grid2">
+          <label>Essence<select id="f-ess"></select></label>
+          <label>Parcelle<select id="f-par"></select></label>
+          <label>Diamètre (cm)<input id="f-d" type="number" inputmode="decimal" min="1" step="1" placeholder="ex. 95"></label>
+          <label>Hauteur (m)<input id="f-h" type="number" inputmode="decimal" min="1" step="0.5" placeholder="ex. 32"></label>
+        </div>
+        <div id="f-autre" class="grid2 hidden">
+          <label>Nom commun<input id="f-ess-autre" placeholder="ex. Bossé" autocomplete="off"></label>
+          <label>Code<input value="Autre essence" disabled></label>
+        </div>
+        <label>Nom scientifique<input id="f-sci" class="sci" placeholder="Genre espèce" autocomplete="off"></label>
+        <div class="range" id="f-range"></div>
+      </div>
+      <div class="card">
+        <div class="row between"><b>Défauts de l’arbre</b><span class="pill" id="f-classe" title="Classe indicative du fût">Classe A</span></div>
+        <p class="muted small" style="margin:4px 0 8px">Touchez chaque défaut observé (plusieurs choix possibles).</p>
+        <div class="chips" id="f-defauts">
+          <label class="chip"><input type="checkbox" value="FIS"><span>Fissure du tronc</span></label>
+          <label class="chip"><input type="checkbox" value="CAV"><span>Cavité ou pourriture</span></label>
+          <label class="chip"><input type="checkbox" value="NOE"><span>Présence de nœuds</span></label>
+          <label class="chip"><input type="checkbox" value="ECO"><span>Écorce endommagée</span></label>
+          <label class="chip"><input type="checkbox" value="INS"><span>Attaque d’insectes</span></label>
+          <label class="chip"><input type="checkbox" value="BAS" id="f-bas"><span>Déformation de la base</span></label>
+        </div>
+        <div id="f-bas-detail" class="sub hidden">
+          <b class="small">Type de déformation de la base</b>
+          <label class="radio"><input type="radio" name="bas" value="CTF" checked> Contreforts très développés</label>
+          <label class="radio"><input type="radio" name="bas" value="DEF"> Déformation à la base du tronc</label>
+        </div>
+        <div id="f-grav-box" class="hidden">
+          <label>Gravité d’ensemble<select id="f-grav"><option value="légère">Légère</option><option value="moyenne" selected>Moyenne</option><option value="forte">Forte</option></select></label>
+        </div>
+        <div id="f-conseils"></div>
+      </div>
+      <div class="card">
+        <div class="row between"><b>Position GPS</b><span id="gps-acc" class="pill">—</span></div>
+        <div class="gps" id="gps-txt">Position non relevée</div>
+        <div class="row gap">
+          <button class="btn" id="gps-btn">📍 Relever la position</button>
+          <button class="btn ghost" id="gps-demo" title="Position fictive au centre de la parcelle (démonstration en salle)">Position de démonstration</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row between"><b>Photo</b><span class="muted small">facultative</span></div>
+        <label class="photo-in"><input id="f-photo" type="file" accept="image/*" capture="environment"><span id="photo-lbl">📷 Prendre une photo</span></label>
+        <img id="photo-prev" class="photo-prev hidden" alt="">
+        <label>Observation<input id="f-note" placeholder="facultatif" autocomplete="off"></label>
+      </div>
+      <div id="live" class="live"></div>
+      <button class="btn primary big" id="save">Enregistrer la fiche</button>
+    </section>
+
+    <!-- Liste -->
+    <section id="v-list" class="view hidden">
+      <h2>Mes fiches</h2>
+      <div class="row gap"><input id="q" placeholder="Rechercher un code, une essence…" autocomplete="off"><select id="q-st"><option value="">Tous statuts</option></select></div>
+      <div id="list"></div>
+    </section>
+
+    <!-- Carte -->
+    <section id="v-map" class="view hidden">
+      <h2>Carte des parcelles</h2>
+      <div class="card nopad"><svg id="map" viewBox="0 0 360 360"></svg></div>
+      <div id="map-leg" class="legend"></div>
+      <p class="muted small">Carte dessinée sur le téléphone : elle fonctionne sans connexion. Touchez un point pour ouvrir la fiche.</p>
+    </section>
+
+    <!-- Suivi QR -->
+    <section id="v-scan" class="view hidden">
+      <h2>Suivi par QR</h2>
+      <div class="card">
+        <video id="cam" playsinline muted class="hidden"></video>
+        <div class="row gap"><button class="btn primary" id="scan-btn">📷 Scanner un QR</button><button class="btn ghost hidden" id="scan-stop">Arrêter</button></div>
+        <div class="row gap mt"><input id="code-in" placeholder="ou saisir le code, ex. FM-P2-3A7F21" autocomplete="off"><button class="btn" id="code-go">Ouvrir</button></div>
+        <p class="muted small" id="scan-msg"></p>
+      </div>
+    </section>
+
+    <!-- Synchro -->
+    <section id="v-sync" class="view hidden">
+      <h2>Synchronisation</h2>
+      <div class="kpis">
+        <div><b id="k-total">0</b><span>fiches sur le téléphone</span></div>
+        <div class="gold"><b id="k-queue">0</b><span>en attente d’envoi</span></div>
+        <div class="wood"><b id="k-alert">0</b><span>en alerte</span></div>
+      </div>
+      <div class="card">
+        <div class="row between"><b>Serveur</b><span id="srv-state" class="pill">—</span></div>
+        <p class="muted small" id="last-sync">Aucune synchronisation</p>
+        <button class="btn primary big" id="sync-btn">⇅ Synchroniser maintenant</button>
+        <label class="switch"><input type="checkbox" id="sim-off"> Simuler une coupure réseau (démonstration)</label>
+        <button class="btn ghost" id="resend">Renvoyer le dernier lot (test des doublons)</button>
+      </div>
+      <div class="card"><b>Journal</b><ul id="log" class="log"></ul></div>
+      <div class="card">
+        <b>Session</b>
+        <p class="muted small">Adresse du serveur : <span id="srv-url"></span></p>
+        <div class="row gap"><button class="btn ghost" id="demo-parcel">Créer une parcelle « DEMO » ici</button><button class="btn ghost" id="logout">Changer d’agent</button></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-v="v-new" class="on"><span>＋</span>Saisie</button>
+    <button data-v="v-list"><span>☰</span>Fiches</button>
+    <button data-v="v-map"><span>◎</span>Carte</button>
+    <button data-v="v-scan"><span>▦</span>Suivi QR</button>
+    <button data-v="v-sync"><span>⇅</span>Synchro<i id="badge" class="badge hidden">0</i></button>
+  </nav>
+</div>
+
+<!-- fiche détaillée -->
+<div id="sheet" class="sheet hidden"><div class="sheet-in" id="sheet-in"></div></div>
+<div id="toast" class="toast"></div>
+
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
